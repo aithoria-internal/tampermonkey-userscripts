@@ -1,0 +1,30 @@
+# Userscripts
+
+Sammlung kleiner Browser-Erweiterungen als Userscripts für [Tampermonkey](https://www.tampermonkey.net/).
+*A collection of small userscripts for Tampermonkey. English notes below.*
+
+## Scripts
+
+| Script | Wofür | Installieren |
+|---|---|---|
+| GitHub: Organisationen-Breadcrumb | Setzt in der GitHub-Kopfleiste „Organisationen ▾“ vor den Org-Namen. Ein Klick öffnet eine filterbare Liste aller eigenen Organisationen, Auswahl mit ↑/↓ und Enter. Deutsch/Englisch. | [installieren](https://raw.githubusercontent.com/OWNER/REPO/main/scripts/github-org-breadcrumb.user.js) |
+
+## Einmalig einrichten
+
+1. Tampermonkey für Edge oder Chrome installieren.
+2. `edge://extensions` bzw. `chrome://extensions` öffnen → Tampermonkey → **Details** → **„Benutzerskripts zulassen“** einschalten. Ohne diesen Schalter laufen keine Userscripts.
+3. In der Tabelle oben auf **installieren** klicken und in Tampermonkey bestätigen.
+
+Updates holt Tampermonkey danach selbst (standardmäßig einmal am Tag). Sofort aktualisieren: Tampermonkey-Dashboard → **Nach Updates suchen**.
+
+## Ein Script ändern oder hinzufügen
+
+- Jedes Script liegt als `scripts/<name>.user.js`. Die Endung `.user.js` ist nötig, damit Tampermonkey den Link als Installation erkennt.
+- Im Kopf jedes Scripts stehen `@updateURL` und `@downloadURL` mit dem Raw-Link auf genau diese Datei im Branch `main`.
+- **Bei jeder Änderung `@version` erhöhen** (z. B. 1.2.0 → 1.2.1). Sonst bemerkt Tampermonkey das Update nicht.
+- Neues Script in die Tabelle oben eintragen.
+- Keine Zugangsdaten, Tokens oder Kundendaten in Scripts: Das Repo ist öffentlich lesbar, damit Tampermonkey ohne Anmeldung aktualisieren kann.
+
+## English
+
+Install Tampermonkey, enable **"Allow user scripts"** in the extension details (required in current Edge/Chrome), then click an install link above. Tampermonkey checks for updates daily. When changing a script, always bump `@version`.
