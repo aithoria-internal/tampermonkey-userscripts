@@ -5,9 +5,9 @@
 // @version      1.2.0
 // @description  Adds an "Organizations ▾" breadcrumb before the owner name in the GitHub header. Click it to switch to any of your organizations.
 // @description:de Setzt im GitHub-Header vor den Owner-Namen ein Breadcrumb „Organisationen ▾“. Klick öffnet eine filterbare Liste aller eigenen Organisationen zum direkten Wechsel.
-// @homepageURL  https://github.com/OWNER/REPO
-// @updateURL    https://raw.githubusercontent.com/OWNER/REPO/main/scripts/github-org-breadcrumb.user.js
-// @downloadURL  https://raw.githubusercontent.com/OWNER/REPO/main/scripts/github-org-breadcrumb.user.js
+// @homepageURL  https://github.com/aithoria-internal/tampermonkey-userscripts
+// @updateURL    https://raw.githubusercontent.com/aithoria-internal/tampermonkey-userscripts/main/scripts/github-org-breadcrumb.user.js
+// @downloadURL  https://raw.githubusercontent.com/aithoria-internal/tampermonkey-userscripts/main/scripts/github-org-breadcrumb.user.js
 // @match        https://github.com/*
 // @grant        none
 // @run-at       document-idle

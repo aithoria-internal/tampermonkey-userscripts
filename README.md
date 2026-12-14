@@ -7,7 +7,7 @@ Sammlung kleiner Browser-Erweiterungen als Userscripts für [Tampermonkey](https
 
 | Script | Wofür | Installieren |
 |---|---|---|
-| GitHub: Organisationen-Breadcrumb | Setzt in der GitHub-Kopfleiste „Organisationen ▾“ vor den Org-Namen. Ein Klick öffnet eine filterbare Liste aller eigenen Organisationen, Auswahl mit ↑/↓ und Enter. Deutsch/Englisch. | [installieren](https://raw.githubusercontent.com/OWNER/REPO/main/scripts/github-org-breadcrumb.user.js) |
+| GitHub: Organisationen-Breadcrumb | Setzt in der GitHub-Kopfleiste „Organisationen ▾“ vor den Org-Namen. Ein Klick öffnet eine filterbare Liste aller eigenen Organisationen, Auswahl mit ↑/↓ und Enter. Deutsch/Englisch. | [installieren](https://raw.githubusercontent.com/aithoria-internal/tampermonkey-userscripts/main/scripts/github-org-breadcrumb.user.js) |
 
 ## Einmalig einrichten
 
