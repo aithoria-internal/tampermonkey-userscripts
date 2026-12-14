@@ -2,7 +2,7 @@
 // @name         GitHub: Organizations breadcrumb
 // @name:de      GitHub: Breadcrumb „Organisationen“
 // @namespace    https://aithoria.de/
-// @version      1.2.0
+// @version      1.3.0
 // @description  Adds an "Organizations ▾" breadcrumb before the owner name in the GitHub header. Click it to switch to any of your organizations.
 // @description:de Setzt im GitHub-Header vor den Owner-Namen ein Breadcrumb „Organisationen ▾“. Klick öffnet eine filterbare Liste aller eigenen Organisationen zum direkten Wechsel.
 // @homepageURL  https://github.com/aithoria-internal/tampermonkey-userscripts
@@ -26,7 +26,7 @@
   const STRINGS = {
     de: {
       crumb: 'Organisationen ▾',
-      title: 'Organisation wechseln (Strg/Mittelklick: Liste öffnen)',
+      title: 'Organisation wechseln (Tastenkürzel: g dann o · Strg/Mittelklick: Liste öffnen)',
       filter: 'Organisation filtern …',
       loading: 'Lade …',
       manage: 'Alle verwalten',
@@ -37,7 +37,7 @@
     },
     en: {
       crumb: 'Organizations ▾',
-      title: 'Switch organization (Ctrl/middle-click: open list)',
+      title: 'Switch organization (shortcut: g then o · Ctrl/middle-click: open list)',
       filter: 'Filter organizations …',
       loading: 'Loading …',
       manage: 'Manage all',
@@ -168,7 +168,7 @@
   function toggleMenu(anchor) {
     if (document.getElementById(MENU_ID)) { closeMenu(); return; }
 
-    const r = anchor.getBoundingClientRect();
+    const r = anchor ? anchor.getBoundingClientRect() : { bottom: 56, left: 16 };
     const menu = document.createElement('div');
     menu.id = MENU_ID;
     menu.style.cssText = [
@@ -272,6 +272,24 @@
     document.addEventListener('keydown', onKey, true);
     fill(false);
   }
+
+  // ---------- Tastenkürzel: g, dann o (wie GitHubs eigene „g …“-Kürzel) ----------
+  let lastG = 0;
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    const key = e.key.toLowerCase();
+    if (key === 'g') { lastG = Date.now(); return; }
+    if (key === 'o' && Date.now() - lastG < 1500) {
+      lastG = 0;
+      e.preventDefault();
+      e.stopPropagation();
+      toggleMenu(document.querySelector('#' + CRUMB_ID + ' a'));
+      return;
+    }
+    lastG = 0;
+  }, true);
 
   // ---------- GitHub ist eine SPA: bei jeder Änderung prüfen ----------
   let scheduled = false;
