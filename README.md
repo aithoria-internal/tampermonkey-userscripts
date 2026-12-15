@@ -9,6 +9,7 @@ Sammlung kleiner Browser-Erweiterungen als Userscripts für [Tampermonkey](https
 |---|---|---|
 | GitHub: Organisationen-Breadcrumb | Setzt in der GitHub-Kopfleiste „Organisationen ▾“ vor den Org-Namen. Ein Klick öffnet eine filterbare Liste aller eigenen Organisationen, Auswahl mit ↑/↓ und Enter. Tastenkürzel: `g`, dann `o`. Deutsch/Englisch. | [installieren](https://raw.githubusercontent.com/aithoria-internal/tampermonkey-userscripts/main/scripts/github-org-breadcrumb.user.js) |
 | HubSpot: Dark Mode | Dunkles Design für die HubSpot-App (app.hubspot.com, app-eu1.hubspot.com), bis HubSpot ein eigenes liefert. Bilder, Diagramme und E-Mail-Vorschauen behalten ihre Farben. Umschalten mit `Alt`+`Umschalt`+`D` oder über das Tampermonkey-Menü. | [installieren](https://raw.githubusercontent.com/aithoria-internal/tampermonkey-userscripts/main/scripts/hubspot-dark-mode.user.js) |
+| sevdesk: Dunkler Modus | Dunkles Design für die sevdesk-App (my.sevdesk.de). Folgt standardmäßig der Systemeinstellung; Auto/An/Aus über das Tampermonkey-Menü oder `Alt`+`Umschalt`+`D`. Bilder, Belege und PDF-Vorschauen behalten ihre Farben. | [installieren](https://raw.githubusercontent.com/aithoria-internal/tampermonkey-userscripts/main/scripts/sevdesk-dark-mode.user.js) |
 
 ## Einmalig einrichten
 
