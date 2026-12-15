@@ -2,7 +2,7 @@
 // @name         Taxmaro: Dark Mode
 // @name:de      Taxmaro: Dunkler Modus
 // @namespace    https://aithoria.de/
-// @version      1.1.0
+// @version      1.2.0
 // @description  Dark mode for the Taxmaro web app. Follows the system setting by default; switch Auto/On/Off via the Tampermonkey menu or Alt+Shift+D. Images, documents and PDF previews keep their original colors.
 // @description:de Dunkler Modus für die Taxmaro-Web-App. Folgt standardmäßig der Systemeinstellung; Auto/An/Aus über das Tampermonkey-Menü oder Alt+Umschalt+D. Bilder, Dokumente und PDF-Vorschauen behalten ihre Originalfarben.
 // @homepageURL  https://github.com/aithoria-internal/tampermonkey-userscripts
@@ -75,22 +75,27 @@
     return lum < 0.3;
   }
 
-  function mark(root) {
-    if (!(root instanceof Element)) return;
-    const els = [root, ...root.querySelectorAll('*')];
-    for (const el of els) {
-      if (el === document.documentElement || el === document.body) continue;
-      if (el.matches(MEDIA) || el.closest(`.${KEEP}`)) continue;
-      if (el.offsetWidth * el.offsetHeight < 200) continue; // Punkte, Linien, Badges
-      if (isOriginallyDark(el)) el.classList.add(KEEP);
-    }
+  // Setzt oder entfernt KEEP je nach aktueller Hintergrundfarbe. Farben ändern
+  // sich auch nachträglich, etwa per :hover oder beim Aufklappen eines Menüs.
+  function check(el) {
+    if (el === document.documentElement || el === document.body) return;
+    if (el.matches(MEDIA)) return;
+    const kept = el.classList.contains(KEEP);
+    if (!kept && el.offsetWidth * el.offsetHeight < 200) return; // Punkte, Linien, Badges
+    el.classList.toggle(KEEP, isOriginallyDark(el));
   }
 
-  // Neue Knoten gesammelt einmal pro Frame prüfen
-  const pending = new Set();
+  function mark(root, deep) {
+    if (!(root instanceof Element)) return;
+    check(root);
+    if (deep) for (const el of root.querySelectorAll('*')) check(el);
+  }
+
+  // Gesammelt einmal pro Frame prüfen; deep = mit allen Nachfahren
+  const pending = new Map();
   let scheduled = false;
-  function queue(node) {
-    pending.add(node);
+  function queue(node, deep = true) {
+    pending.set(node, pending.get(node) || deep);
     if (scheduled) return;
     scheduled = true;
     requestAnimationFrame(() => {
@@ -98,8 +103,19 @@
       const nodes = [...pending];
       pending.clear();
       if (!isDark()) return;
-      for (const n of nodes) if (n.isConnected) mark(n);
+      for (const [n, d] of nodes) if (n.isConnected) mark(n, d);
     });
+  }
+
+  // :hover löst keine DOM-Änderung aus. Deshalb beim Betreten und Verlassen
+  // die Elemente unter der Maus samt Vorfahren neu prüfen, aufgeklappte
+  // Bereiche mit ihrem Inhalt.
+  function onPointer(e) {
+    if (!isDark() || !(e.target instanceof Element)) return;
+    for (let el = e.target; el && el !== document.body; el = el.parentElement) {
+      queue(el, false);
+    }
+    queue(e.target.closest(`.${KEEP}`) || e.target, true);
   }
 
   // --- Ein- und Ausschalten ------------------------------------------------
@@ -119,6 +135,13 @@
     if (dark && document.body) queue(document.body);
   }
 
+  document.addEventListener('mouseover', onPointer, true);
+  document.addEventListener('mouseout', onPointer, true);
+  // Farbübergänge erst nach ihrem Ende prüfen, sonst gilt noch die alte Farbe
+  document.addEventListener('transitionend', (e) => {
+    if (isDark() && e.target instanceof Element) queue(e.target, true);
+  }, true);
+
   function setMode(next) {
     mode = next;
     GM_setValue(KEY, mode);
@@ -135,8 +158,19 @@
     new MutationObserver((records) => {
       if (isDark() && !document.getElementById(STYLE_ID)) apply();
       if (!isDark()) return;
-      for (const r of records) for (const n of r.addedNodes) queue(n);
-    }).observe(document.documentElement, { childList: true, subtree: true });
+      for (const r of records) {
+        if (r.type === 'attributes') {
+          // Eigene KEEP-Änderungen nicht erneut auslösen
+          if (r.attributeName === 'class' &&
+              r.oldValue?.includes(KEEP) !== r.target.classList.contains(KEEP)) continue;
+          queue(r.target, true);
+        }
+        for (const n of r.addedNodes) queue(n);
+      }
+    }).observe(document.documentElement, {
+      childList: true, subtree: true,
+      attributes: true, attributeFilter: ['class', 'style'], attributeOldValue: true,
+    });
   }
 
   // Bei document-start fehlt manchmal sogar <html> noch
