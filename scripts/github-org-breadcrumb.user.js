@@ -2,9 +2,9 @@
 // @name         GitHub: Organizations breadcrumb
 // @name:de      GitHub: Breadcrumb „Organisationen“
 // @namespace    https://aithoria.de/
-// @version      1.3.0
-// @description  Adds an "Organizations ▾" breadcrumb before the owner name in the GitHub header. Click it to switch to any of your organizations.
-// @description:de Setzt im GitHub-Header vor den Owner-Namen ein Breadcrumb „Organisationen ▾“. Klick öffnet eine filterbare Liste aller eigenen Organisationen zum direkten Wechsel.
+// @version      1.4.0
+// @description  Adds "aithoria / Organizations ▾" breadcrumbs before the owner name in the GitHub header: a link to the aithoria enterprise and a switcher for all of your organizations.
+// @description:de Setzt im GitHub-Header vor den Owner-Namen die Breadcrumbs „aithoria / Organisationen ▾“: einen Link zum Enterprise aithoria und eine filterbare Liste aller eigenen Organisationen zum direkten Wechsel.
 // @homepageURL  https://github.com/aithoria-internal/tampermonkey-userscripts
 // @updateURL    https://raw.githubusercontent.com/aithoria-internal/tampermonkey-userscripts/main/scripts/github-org-breadcrumb.user.js
 // @downloadURL  https://raw.githubusercontent.com/aithoria-internal/tampermonkey-userscripts/main/scripts/github-org-breadcrumb.user.js
@@ -21,11 +21,15 @@
   const CACHE_KEY = 'aith-org-crumb-orgs';
   const CACHE_MS = 24 * 60 * 60 * 1000; // Org-Liste einen Tag zwischenspeichern
   const LIST_URL = '/settings/organizations';
+  const ENT_ID = 'aith-ent-crumb';
+  const ENT_URL = 'https://github.com/enterprises/aithoria';
+  const ENT_LABEL = 'aithoria';
 
   // ---------- Sprache: Deutsch, sonst Englisch (Browsersprache) ----------
   const STRINGS = {
     de: {
       crumb: 'Organisationen ▾',
+      enterprise: 'Zum Enterprise aithoria GmbH',
       title: 'Organisation wechseln (Tastenkürzel: g dann o · Strg/Mittelklick: Liste öffnen)',
       filter: 'Organisation filtern …',
       loading: 'Lade …',
@@ -37,6 +41,7 @@
     },
     en: {
       crumb: 'Organizations ▾',
+      enterprise: 'Go to the aithoria GmbH enterprise',
       title: 'Switch organization (shortcut: g then o · Ctrl/middle-click: open list)',
       filter: 'Filter organizations …',
       loading: 'Loading …',
@@ -98,7 +103,7 @@
     if (!header) return null;
     const target = '/' + owner.toLowerCase();
     return [...header.querySelectorAll('a[href]')].find((a) => {
-      if (a.closest('#' + CRUMB_ID)) return false;
+      if (a.closest('#' + CRUMB_ID) || a.closest('#' + ENT_ID)) return false;
       let path;
       try { path = new URL(a.href, location.origin).pathname.replace(/\/$/, '').toLowerCase(); } catch { return false; }
       return path === target && a.offsetParent !== null && a.textContent.trim().length > 0;
@@ -136,19 +141,49 @@
     return wrap;
   }
 
+  // Link zum Enterprise, steht vor „Organisationen ▾“
+  function buildEnterpriseCrumb(tagName, className, withSeparator) {
+    const wrap = document.createElement(tagName);
+    wrap.id = ENT_ID;
+    if (className) wrap.className = className;
+    wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;';
+
+    const link = document.createElement('a');
+    link.href = ENT_URL;
+    link.textContent = ENT_LABEL;
+    link.title = T.enterprise;
+    link.style.cssText = 'color:var(--fgColor-muted,#9198a1);font-weight:600;text-decoration:none;white-space:nowrap;padding:2px 6px;border-radius:6px;';
+    link.addEventListener('mouseenter', () => { link.style.background = 'var(--bgColor-neutral-muted,rgba(110,118,129,.2))'; });
+    link.addEventListener('mouseleave', () => { link.style.background = ''; });
+    wrap.append(link);
+
+    if (withSeparator) {
+      const sep = document.createElement('span');
+      sep.textContent = '/';
+      sep.setAttribute('aria-hidden', 'true');
+      sep.style.cssText = 'color:var(--fgColor-muted,#9198a1);';
+      wrap.append(sep);
+    }
+    return wrap;
+  }
+
   function ensureCrumb() {
     const owner = currentOwner();
     const existing = document.getElementById(CRUMB_ID);
-    if (!owner) { existing?.remove(); return; }
-    if (existing && existing.isConnected) return;
+    if (!owner) { existing?.remove(); document.getElementById(ENT_ID)?.remove(); return; }
+    if (existing && existing.isConnected && document.getElementById(ENT_ID)) return;
+    existing?.remove();
+    document.getElementById(ENT_ID)?.remove();
 
     const ownerLink = findOwnerLink(owner);
     if (!ownerLink) return;
 
     const li = ownerLink.closest('li');
     if (li && li.parentElement) {
+      li.parentElement.insertBefore(buildEnterpriseCrumb('li', li.className, false), li);
       li.parentElement.insertBefore(buildCrumb('li', li.className, false), li);
     } else {
+      ownerLink.parentElement.insertBefore(buildEnterpriseCrumb('span', '', true), ownerLink);
       ownerLink.parentElement.insertBefore(buildCrumb('span', '', true), ownerLink);
     }
   }
