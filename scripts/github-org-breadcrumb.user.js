@@ -2,7 +2,7 @@
 // @name         GitHub: Organizations breadcrumb
 // @name:de      GitHub: Breadcrumb „Organisationen“
 // @namespace    https://aithoria.de/
-// @version      1.4.0
+// @version      1.4.1
 // @description  Adds "aithoria / Organizations ▾" breadcrumbs before the owner name in the GitHub header: a link to the aithoria enterprise and a switcher for all of your organizations.
 // @description:de Setzt im GitHub-Header vor den Owner-Namen die Breadcrumbs „aithoria / Organisationen ▾“: einen Link zum Enterprise aithoria und eine filterbare Liste aller eigenen Organisationen zum direkten Wechsel.
 // @homepageURL  https://github.com/aithoria-internal/tampermonkey-userscripts
@@ -22,14 +22,14 @@
   const CACHE_MS = 24 * 60 * 60 * 1000; // Org-Liste einen Tag zwischenspeichern
   const LIST_URL = '/settings/organizations';
   const ENT_ID = 'aith-ent-crumb';
-  const ENT_URL = 'https://github.com/enterprises/aithoria';
+  const ENT_URL = 'https://github.com/enterprises/aithoria/organizations';
   const ENT_LABEL = 'aithoria';
 
   // ---------- Sprache: Deutsch, sonst Englisch (Browsersprache) ----------
   const STRINGS = {
     de: {
       crumb: 'Organisationen ▾',
-      enterprise: 'Zum Enterprise aithoria GmbH',
+      enterprise: 'Organisationen im Enterprise aithoria GmbH',
       title: 'Organisation wechseln (Tastenkürzel: g dann o · Strg/Mittelklick: Liste öffnen)',
       filter: 'Organisation filtern …',
       loading: 'Lade …',
@@ -41,7 +41,7 @@
     },
     en: {
       crumb: 'Organizations ▾',
-      enterprise: 'Go to the aithoria GmbH enterprise',
+      enterprise: 'Organizations in the aithoria GmbH enterprise',
       title: 'Switch organization (shortcut: g then o · Ctrl/middle-click: open list)',
       filter: 'Filter organizations …',
       loading: 'Loading …',
